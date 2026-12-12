@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوت حجز — عيادات AK للأسنان (نسخة تجريبية)</title>
+<style>
+  :root{
+    --teal:#075e54; --teal2:#128c7e; --green:#d9fdd3; --bg:#efeae2;
+    --ink:#111b21; --muted:#667781; --line:#e3e6e8;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px 16px 40px;
+    font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    background:linear-gradient(180deg,#0b3d3a 0%,#0e4f49 45%,#f4f6f6 45.1%,#f4f6f6 100%);
+    color:var(--ink); min-height:100vh;
+  }
+  .wrap{max-width:980px;margin:0 auto;display:flex;gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  .phone{
+    width:390px;max-width:100%;background:#fff;border-radius:22px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;height:660px;
+  }
+  .top{
+    background:var(--teal);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;
+  }
+  .ava{
+    width:38px;height:38px;border-radius:50%;background:#0b6b60;display:flex;align-items:center;
+    justify-content:center;font-weight:700;font-size:14px;letter-spacing:.5px;border:1px solid rgba(255,255,255,.35)
+  }
+  .top h1{font-size:15px;margin:0;font-weight:700}
+  .top span{font-size:11.5px;opacity:.8}
+  .chat{
+    flex:1;overflow-y:auto;padding:14px 12px;background:var(--bg);
+    background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px;
+  }
+  .row{display:flex;margin-bottom:8px}
+  .row.me{justify-content:flex-end}
+  .row.bot{justify-content:flex-start}
+  .b{
+    max-width:82%;padding:8px 11px;border-radius:12px;font-size:13.5px;line-height:1.65;
+    white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08);position:relative
+  }
+  .row.bot .b{background:#fff;border-top-right-radius:3px}
+  .row.me .b{background:var(--green);border-top-left-radius:3px}
+  .t{display:block;font-size:10px;color:var(--muted);text-align:left;margin-top:4px}
+  .typing{display:flex;gap:4px;padding:10px 12px;background:#fff;border-radius:12px;width:56px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#9aa7ad;animation:bl 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+  .bar{background:#f0f2f5;padding:8px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line)}
+  .chip{
+    background:#fff;border:1px solid #cfd9dd;color:#0b5d55;border-radius:16px;padding:6px 11px;
+    font-size:12px;cursor:pointer;font-family:inherit
+  }
+  .chip:hover{background:#e8f4f2}
+  .input{display:flex;gap:8px;padding:8px;background:#f0f2f5;border-top:1px solid var(--line)}
+  .input input{
+    flex:1;border:none;border-radius:20px;padding:11px 14px;font-size:13.5px;font-family:inherit;outline:none
+  }
+  .input button{
+    background:var(--teal2);color:#fff;border:none;border-radius:20px;padding:0 18px;font-size:13px;
+    font-family:inherit;cursor:pointer;font-weight:600
+  }
+  /* لوحة الشيت */
+  .panel{width:480px;max-width:100%;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+  .panel .ph{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .panel .ph b{font-size:13.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#1e8e3e}
+  .panel .empty{padding:26px 18px;color:#6b7a80;font-size:12.5px;line-height:1.8;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th,td{padding:7px 8px;border-bottom:1px solid #eef1f2;text-align:right;vertical-align:top}
+  th{background:#f7f9fa;font-weight:700;color:#3c4a50;white-space:nowrap}
+  td.k{color:#6b7a80;white-space:nowrap}
+  .tag{display:inline-block;background:#fff3cd;color:#7a5b00;border-radius:10px;padding:1px 8px;font-size:10.5px}
+  .note{max-width:980px;margin:0 auto 14px;color:#eafaf7;font-size:12.5px;line-height:1.7}
+  .note b{color:#fff}
+  .foot{max-width:980px;margin:14px auto 0;color:#5d6b70;font-size:11.5px;text-align:center;line-height:1.8}
+  @media (max-width:560px){
+    body{padding:14px 10px 28px}
+    .wrap{gap:16px}
+    .phone{height:76vh;min-height:460px;max-height:640px;border-radius:18px}
+    .panel{width:100%}
+    .note{font-size:12px;margin-bottom:10px}
+    .foot{font-size:11px;margin-top:10px}
+  }
+</style>
+</head>
+<body>
+<div class="note">
+  <b>نسخة تجريبية للعرض الداخلي.</b> كل الردود دي بتطلع من نفس منطق البوت اللي في الملفات (bot-core.js)،
+  ومفيش أي اتصال بأي سيرفر. جرّب تكتب أو تدوس على أي زر تحت.
+</div>
+
+<div class="wrap">
+  <div class="phone">
+    <div class="top">
+      <div class="ava">AK</div>
+      <div>
+        <h1 id="clinicName">عيادات AK للأسنان</h1>
+        <span id="status">متصل — مساعد العيادة</span>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="bar">
+      <button class="chip" data-t="احجز">احجز ميعاد</button>
+      <button class="chip" data-t="بكام الزراعة؟">بكام الزراعة؟</button>
+      <button class="chip" data-t="عندي ألم شديد وورم">عندي وجع شديد</button>
+      <button class="chip" data-t="3">مواعيد العمل</button>
+      <button class="chip" data-t="عايز أكلم حد">كلمني بحد</button>
+      <button class="chip" data-reset="1">من الأول</button>
+    </div>
+    <div class="input">
+      <input id="txt" placeholder="اكتب رسالتك…" autocomplete="off">
+      <button id="send">إرسال</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><span class="dot"></span><b>Google Sheet — الحجوزات</b>
+      <span class="tag">بيتسجل تلقائي</span></div>
+    <div id="sheetBox" class="empty"></div>
+  </div>
+</div>
+
+<div class="foot">التسجيل بيحصل بعد تأكيد المريض بس. الميعاد النهائي بيتأكد من فريق العيادة — البوت مش بيدّعي إنه حجز مؤكد.</div>
+
+<script>
+/* ============================================================
+   عقل بوت الحجز — عيادات AK للأسنان  (واتساب)
+   ملف واحد نقي: بياخد (الحالة + رسالة المريض) ويرجّع (الردود + الحالة الجديدة + أمر للسيستم)
+   مفيش أي اتصال بشبكة هنا، عشان يشتغل في Cloudflare Worker / n8n / Make / Apps Script / المتصفح.
+   ============================================================ */
+
+var CLINIC = {
+  name: 'عيادات AK للأسنان',
+  area: 'سيدي جابر — الإسكندرية',
+  // ⚠ بيانات مؤقتة: أكّدها من العيادة قبل أي عرض حقيقي (ساعات العمل + اسم الشخص المسؤول)
+  // مكان مواعيد العمل: مش موجودة في موقع العيادة، فسيبتها عامة. حط المواعيد الحقيقية هنا لما تعرفها.
+  hours: 'فريق الاستقبال بيأكدلك أقرب ميعاد متاح على واتساب. لو محتاج مواعيد العمل بالظبط، اكتب: موظف',
+  team: 'فريق الاستقبال'
+};
+
+var SERVICES = [
+  { n: 1,  key: 'زراعة أسنان',        say: 'زراعة أسنان' },
+  { n: 2,  key: 'فينير',              say: 'فينير / ابتسامة هوليوود' },
+  { n: 3,  key: 'تقويم',              say: 'تقويم أسنان' },
+  { n: 4,  key: 'حشو تجميلي',         say: 'حشو تجميلي' },
+  { n: 5,  key: 'تبييض',              say: 'تبييض أسنان' },
+  { n: 6,  key: 'تنظيف',              say: 'تنظيف وجير' },
+  { n: 7,  key: 'علاج عصب',           say: 'علاج عصب' },
+  { n: 8,  key: 'حشو ليزر',           say: 'حشو ليزر' },
+  { n: 9,  key: 'أسنان أطفال',        say: 'أسنان أطفال' },
+  { n: 10, key: 'جراحة',              say: 'جراحة / خلع ضرس' }
+];
+
+var SLOTS = [
+  { n: 1, key: 'صبح',    say: 'الصبح (١٠ لـ ٢)' },
+  { n: 2, key: 'بعد الضهر', say: 'بعد الضهر (٢ لـ ٦)' },
+  { n: 3, key: 'بالليل',  say: 'بالليل (٦ لـ ١٠)' },
+  { n: 4, key: 'مش فارقة', say: 'مش فارقة معايا' }
+];
+
+/* ---------- كلمات مفتاحية ---------- */
+
+var EMERGENCY_WORDS = ['ألم شديد','الم شديد','وجع شديد','بوجعني جدا','نزيف','بينزل دم','دم من','ورم','تورم','منتفخ','كسر','مكسور','خلع','حادثة','ضربة','صديد','سخونية','حرارة','مش قادر افتح بقي','مش قادر أنام من الوجع'];
+
+var HUMAN_WORDS = ['عايز اكلم','عاوز اكلم','أكلم حد','اكلم حد','موظف','استقبال','حد بشري','مش بوت','مش فاهم','مش فاهمة','مش واضح','اتكلم مع'];
+
+var COMPLAINT_WORDS = ['شكوى','بشتكي','زعلان','مش عاجبني','مضايق','غلط','اتأخرتوا','محدش رد','سيء','وحش'];
+
+var MONEY_WORDS = ['تأمين','تامين','insurance','خصم','تقسيط','فاتورة','الفاتورة','كشف بكم','السعر','سعر','بكام','بكام؟','تكلفة','أسعار','اسعار','فلوس','price'];
+
+var MEDICAL_WORDS = ['دواء','دوا ايه','اخد ايه','مضاد حيوي','مضاد','مسكن','بروفين','بانادول','أوجمنتين','اوجمنتين','وصفة','روشتة','تشخيص','إيه المرض','ايه المرض','أشخص','حرارة الطفل','جرعة','كام قرص'];
+
+var GREETING_WORDS = ['السلام عليكم','سلام عليكم','اهلا','أهلا','هاي','hello','hi','ازيك','إزيك','صباح الخير','مساء الخير'];
+
+var BOOKING_WORDS = ['حجز','احجز','أحجز','ميعاد','معاد','موعد','عايز اجي','عاوز اجي','أزور','زيارة','كشف','أكشف','اكشف'];
+
+var THANKS_WORDS = ['شكرا','شكراً','متشكر','تسلم','جزاك الله','ميرسي','thanks'];
+
+var CANCEL_WORDS = ['إلغاء','الغاء','ألغي','الغي','مش عايز احجز','بلاش الحجز','cancel'];
+
+var PRICE_FALLBACK = 'السعر بيتحدد بعد الكشف، لأن كل حالة ليها تفاصيلها. الفريق بيقولك التكلفة بالظبط قبل أي خطوة، ومفيش أي مفاجآت.';
+
+/* ---------- أدوات مساعدة ---------- */
+
+function normalize(t) {
+  if (!t) return '';
+  return String(t)
+    .replace(/[\u064B-\u0652\u0670]/g, '')   // تشكيل
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function hasAny(text, words) {
+  var t = normalize(text);
+  for (var i = 0; i < words.length; i++) {
+    if (t.indexOf(normalize(words[i])) !== -1) return true;
+  }
+  return false;
+}
+
+function pickNumber(text) {
+  var m = normalize(text).match(/\d+/);
+  return m ? parseInt(m[0], 10) : null;
+}
+
+function isPhone(text) {
+  var digits = String(text).replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, function (d) {
+    return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  });
+  if (digits.indexOf('0020') === 0) digits = digits.slice(4);
+  if (digits.indexOf('20') === 0 && digits.length === 12) digits = '0' + digits.slice(2);
+  return /^01[0125]\d{8}$/.test(digits);
+}
+
+function cleanPhone(text) {
+  var digits = String(text).replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, function (d) {
+    return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  });
+  if (digits.indexOf('0020') === 0) digits = digits.slice(4);
+  if (digits.indexOf('20') === 0 && digits.length === 12) digits = '0' + digits.slice(2);
+  return digits;
+}
+
+function isName(text) {
+  var t = String(text || '').trim();
+  if (t.length < 3) return false;
+  if (/\d/.test(t)) return false;
+  if (normalize(t) === 'تخطي' || normalize(t) === 'skip') return false;
+  return true;
+}
+
+function menu() {
+  return 'أقدر أساعدك في:\n' +
+    '1) أحجزلك ميعاد\n' +
+    '2) أقولك تفاصيل خدمة\n' +
+    '3) مواعيد العمل والعنوان\n' +
+    '4) أوصلك بحد من الفريق\n\n' +
+    'اكتب رقم اللي تحبه، أو اكتب سؤالك على طول.';
+}
+
+function servicesList() {
+  var lines = [];
+  for (var i = 0; i < SERVICES.length; i++) {
+    lines.push(SERVICES[i].n + '. ' + SERVICES[i].say);
+  }
+  return lines.join('\n') + '\n11. مش متأكد — الدكتور يحدد';
+}
+
+/* ---------- نقطة الدخول ---------- */
+
+/**
+ * @param {Object} input  { text, chatId, channel, senderPhone, senderName }
+ * @param {Object} state  الحالة المحفوظة (أو {} أول مرة)
+ * @return {Object} { replies:[], state:{}, action:null|{type,payload}, tags:[] }
+ */
+function handleMessage(input, state) {
+  state = state || {};
+  var st = state.stage || 'NEW';
+  var data = state.data || {};
+  if (input && input.profileName && !data.profileName) data.profileName = String(input.profileName);
+  var tries = state.unknownTries || 0;
+  var text = (input && input.text) || '';
+  var out = { replies: [], state: state, action: null, tags: [] };
+
+  function go(stage, patch) {
+    state.stage = stage;
+    state.unknownTries = 0;
+    if (patch) for (var k in patch) data[k] = patch[k];
+  }
+  function save() {
+    state.data = data;
+    state.updatedAt = new Date().toISOString();
+    out.state = state;
+  }
+  function say() {
+    for (var i = 0; i < arguments.length; i++) out.replies.push(arguments[i]);
+  }
+
+  /* ---------- 1) أولوية عالية: خطر / طارئ ---------- */
+  if (hasAny(text, EMERGENCY_WORDS)) {
+    say('لو في وجع شديد أو ورم أو نزيف، متستناش. اتصل بالعيادة دلوقتي على رقم الاستقبال، ولو الأعراض شديدة روح أقرب طوارئ أسنان فورًا.');
+    say('كتبتلك الحالة عند الفريق وهما هيتواصلوا معاك بأسرع وقت. لو تحب أحجزلك ميعاد عاجل بكرة الصبح، اكتب: عاجل.');
+    go('WAIT_HUMAN', { needsHuman: true, reason: 'حالة عاجلة: ' + text });
+    state.humanAcked = true;
+    out.action = { type: 'handoff', payload: { reason: 'عاجل', message: text } };
+    out.tags.push('urgent');
+    save();
+    return out;
+  }
+
+  /* ---------- 2) طلب موظف ---------- */
+  if (hasAny(text, HUMAN_WORDS)) {
+    say('تمام، هنقل المحادثة لواحد من فريق ' + CLINIC.name + '. سيب اسمك ورقمك هنا لو تحب، أو استنى دقيقة والحد هيرد عليك.');
+    go('WAIT_HUMAN', { needsHuman: true, reason: 'طلب التحدث مع موظف: ' + text });
+    state.humanAcked = true;
+    out.action = { type: 'handoff', payload: { reason: 'طلب موظف', message: text } };
+    save();
+    return out;
+  }
+
+  /* ---------- 3) شكوى ---------- */
+  if (hasAny(text, COMPLAINT_WORDS)) {
+    say('أنا آسف إن ده حصل. مش هحاول أبرر، هحوّل شكوتك لحد مسؤول في العيادة يتابعها معاك.');
+    go('WAIT_HUMAN', { needsHuman: true, reason: 'شكوى: ' + text });
+    state.humanAcked = true;
+    out.action = { type: 'handoff', payload: { reason: 'شكوى', message: text } };
+    out.tags.push('complaint');
+    save();
+    return out;
+  }
+
+  /* ---------- 4) سؤال طبي: البوت مش بيشخّص ---------- */
+  if (hasAny(text, MEDICAL_WORDS) && st !== 'ASK_NOTES') {
+    say('مش من حقّي أقولك دوا أو أشخّص حالتك من غير كشف. ده مش في مصلحتك، والدكتور لازم يشوف الحالة الأول.');
+    say('لو الوجع مستمر، أحسن حاجة كشف. تحب أحجزلك ميعاد؟ اكتب: احجز');
+    out.tags.push('medical_refused');
+    go(st === 'NEW' ? 'MENU' : st, {});
+    save();
+    return out;
+  }
+
+  /* ---------- 5) سؤال سعر ---------- */
+  if (hasAny(text, MONEY_WORDS) && st !== 'ASK_SERVICE') {
+    say(PRICE_FALLBACK);
+    if (st === 'NEW' || st === 'MENU' || st === 'DONE') {
+      say('تحب أحجزلك كشف وتشوف بنفسك؟ اكتب: احجز');
+      go('MENU');
+    }
+    save();
+    return out;
+  }
+
+  /* ---------- 6) إلغاء ---------- */
+  if (hasAny(text, CANCEL_WORDS)) {
+    say('تمام، لغيت الحجز. لو حبيت تحجز تاني أنا موجود في أي وقت.');
+    go('MENU', {});
+    out.action = { type: 'cancel', payload: { chatId: input.chatId } };
+    save();
+    return out;
+  }
+
+  /* ---------- 7) الآلة نفسها ---------- */
+  switch (st) {
+
+    case 'NEW':
+    case 'MENU':
+      if (hasAny(text, GREETING_WORDS) && text.length < 40) {
+        var isSalam = normalize(text).indexOf('سلام') !== -1;
+        say((isSalam ? 'وعليكم السلام ورحمة الله' : 'أهلًا بيك') + ' في ' + CLINIC.name + '.');
+        say(menu());
+        go('MENU');
+        save();
+        return out;
+      }
+      if (hasAny(text, BOOKING_WORDS) || pickNumber(text) === 1) {
+        say('تحت أمرك. أنهي خدمة تحبها؟');
+        say(servicesList());
+        go('ASK_SERVICE');
+        save();
+        return out;
+      }
+      if (pickNumber(text) === 2 || hasAny(text, ['خدمة','خدمات','بتعملوا ايه','فينير','زراعة','تقويم','تبييض','تنظيف','عصب','حشو','اطفال','جراحة'])) {
+        var svc = findService(text);
+        if (svc) {
+          say(svc.say + ' من الخدمات اللي بنعملها في العيادة.');
+          say('لو عايز تعرف المناسب لحالتك، الدكتور بيحدد بعد الكشف. تحب أحجزلك؟ اكتب: احجز');
+        } else {
+          say('دي خدمات العيادة:');
+          say(servicesList());
+          say('اكتب اسم الخدمة أو رقمها وأنا أقولك تفاصيلها.');
+        }
+        go('MENU');
+        save();
+        return out;
+      }
+      if (pickNumber(text) === 3 || hasAny(text, ['مواعيد العمل','بتفتحوا امتي','مفتوح','العنوان','فين العيادة','فين','لوكيشن','location','عنوان'])) {
+        say('إحنا في ' + CLINIC.area + '.');
+        say(CLINIC.hours);
+        say('تحب أحجزلك ميعاد؟ اكتب: احجز');
+        go('MENU');
+        save();
+        return out;
+      }
+      if (pickNumber(text) === 4) {
+        say('تمام، هحوّلك لواحد من الفريق. اكتب اسمك ورقمك في رسالة واحدة لو تحب.');
+        go('WAIT_HUMAN', { needsHuman: true, reason: 'اختار التحدث مع الفريق' });
+        state.humanAcked = true;
+        out.action = { type: 'handoff', payload: { reason: 'طلب موظف' } };
+        save();
+        return out;
+      }
+      if (hasAny(text, THANKS_WORDS)) {
+        say('العفو، لو احتجت أي حاجة أنا هنا.');
+        go('MENU');
+        save();
+        return out;
+      }
+      // رسالة غير مفهومة
+      tries++;
+      if (tries >= 3) {
+        say('أنا مش قادر أفهم طلبك صح، ومش عايز أضيع وقتك. هحوّلك لواحد من الفريق يرد عليك.');
+        go('WAIT_HUMAN', { needsHuman: true, reason: 'مش فاهم ٣ مرات' });
+        state.humanAcked = true;
+        out.action = { type: 'handoff', payload: { reason: 'مش فاهم' } };
+      } else {
+        say('معلش مش فهمت قصدك');
+        say(menu());
+        go('MENU');
+      }
+      state.unknownTries = tries;
+      save();
+      return out;
+
+    /* ================= مسار الحجز ================= */
+
+    case 'ASK_SERVICE':
+      if (hasAny(text, MONEY_WORDS)) {
+        say(PRICE_FALLBACK);
+        say('بس عشان أقدر أحجزلك، اختار الخدمة من القائمة الأول:');
+        say(servicesList());
+        save();
+        return out;
+      }
+      var n = pickNumber(text);
+      if (n === 11 || hasAny(text, ['مش متأكد','مش عارف','مش متاكد'])) {
+        data.service = 'كشف عام — الدكتور يحدد';
+        say('مفيش مشكلة، هنحجزلك كشف عام والدكتور يحدد اللي محتاجه.');
+        say('اسمك إيه بالكامل؟');
+        go('ASK_NAME');
+        save();
+        return out;
+      }
+      var svc2 = (n && SERVICES[n - 1]) ? SERVICES[n - 1] : findService(text);
+      if (svc2) {
+        data.service = svc2.say;
+        say('تمام، ' + svc2.say + '.');
+        say('اسمك إيه بالكامل؟');
+        go('ASK_NAME');
+        save();
+        return out;
+      }
+      say('معلش، مش لاقي الخدمة دي في القائمة. اختار رقم من دول:');
+      say(servicesList());
+      save();
+      return out;
+
+    case 'ASK_NAME':
+      if (!isName(text)) {
+        say('محتاج الاسم بالكامل عشان نسجله صح في ملف العيادة. اكتبهولي تاني لو سمحت.');
+        save();
+        return out;
+      }
+      data.name = text.trim();
+      if (input.senderPhone) {
+        data.phone = cleanPhone(input.senderPhone);
+        say('أهلًا ' + data.name + ', \nهسجل الحجز على الرقم اللي بتراسل منه. تحب نتصل بيه، ولا في رقم تاني؟');
+        say('1. نفس الرقم\n2. رقم تاني');
+        go('ASK_PHONE_CONFIRM');
+      } else {
+        say('أهلًا ' + data.name + ', \nاكتبلي رقم الموبايل اللي تحب نتصل عليه.');
+        go('ASK_PHONE');
+      }
+      save();
+      return out;
+
+    case 'ASK_PHONE_CONFIRM':
+      if (pickNumber(text) === 1 || hasAny(text, ['نفس الرقم','اه','أيوه','ايوه','ده'])) {
+        say('تمام. تحب تيجي أنهي يوم؟ (مثال: الخميس، أو ٢٠ ديسمبر)');
+        go('ASK_DAY');
+        save();
+        return out;
+      }
+      say('اكتبلي الرقم اللي تحب نتصل عليه.');
+      go('ASK_PHONE');
+      save();
+      return out;
+
+    case 'ASK_PHONE':
+      if (!isPhone(text)) {
+        say('الرقم شكله مش مظبوط. اكتبه ١١ رقم يبدأ بـ 01 (مثال: 01012345678).');
+        save();
+        return out;
+      }
+      data.phone = cleanPhone(text);
+      say('تمام. تحب تيجي أنهي يوم؟ (مثال: الخميس، أو ٢٠ ديسمبر)');
+      go('ASK_DAY');
+      save();
+      return out;
+
+    case 'ASK_DAY':
+      if (normalize(text).length < 2) {
+        say('اكتب اليوم اللي يناسبك، وأنا أسجله والفريق يأكدلك المتاح.');
+        save();
+        return out;
+      }
+      data.day = text.trim();
+      say('تحب الصبح ولا بعد الضهر؟');
+      say('1. الصبح (١٠ لـ ٢)\n2. بعد الضهر (٢ لـ ٦)\n3. بالليل (٦ لـ ١٠)\n4. مش فارقة معايا');
+      go('ASK_TIME');
+      save();
+      return out;
+
+    case 'ASK_TIME':
+      var sn = pickNumber(text);
+      var slot = (sn && SLOTS[sn - 1]) ? SLOTS[sn - 1] : null;
+      if (!slot) {
+        if (hasAny(text, ['الصبح','صباح'])) slot = SLOTS[0];
+        else if (hasAny(text, ['بعد الضهر','الضهر','ظهر'])) slot = SLOTS[1];
+        else if (hasAny(text, ['بالليل','مساء','ليل'])) slot = SLOTS[2];
+        else if (hasAny(text, ['مش فارقة','اي وقت','أي وقت'])) slot = SLOTS[3];
+      }
+      if (!slot) {
+        say('اختار رقم: 1 الصبح، 2 بعد الضهر، 3 بالليل، 4 مش فارقة.');
+        save();
+        return out;
+      }
+      data.slot = slot.say;
+      say('دي أول زيارة ولا متابعة؟');
+      say('1. أول زيارة\n2. متابعة');
+      go('ASK_FIRST');
+      save();
+      return out;
+
+    case 'ASK_FIRST':
+      var fn = pickNumber(text);
+      if (fn === 1 || hasAny(text, ['أول','اول','جديدة','جديد'])) data.firstVisit = 'أول زيارة';
+      else if (fn === 2 || hasAny(text, ['متابعة','متابعه'])) data.firstVisit = 'متابعة';
+      else {
+        say('اختار 1 لأول زيارة، أو 2 لمتابعة.');
+        save();
+        return out;
+      }
+      say('في حاجة تحب الدكتور يعرفها قبل الزيارة؟ اكتبها في سطر، أو اكتب: تخطي');
+      go('ASK_NOTES');
+      save();
+      return out;
+
+    case 'ASK_NOTES':
+      data.notes = (normalize(text) === 'تخطي' || normalize(text) === 'skip') ? '' : text.trim();
+      say('خلاص، دي بيانات الحجز:');
+      say('الاسم: ' + data.name +
+          '\nالرقم: ' + data.phone +
+          '\nالخدمة: ' + data.service +
+          '\nاليوم: ' + data.day +
+          '\nالفترة: ' + data.slot +
+          '\n' + data.firstVisit +
+          (data.notes ? '\nملاحظة: ' + data.notes : ''));
+      say('أأكد الحجز؟\n1. أيوه أكد\n2. عايز أعدّل حاجة');
+      go('CONFIRM');
+      save();
+      return out;
+
+    case 'CONFIRM':
+      if (pickNumber(text) === 2 || hasAny(text, ['تعديل','اعدل','أعدل','غير'])) {
+        say('تمام، نبدأ من الأول. أنهي خدمة تحبها؟');
+        say(servicesList());
+        go('ASK_SERVICE', { name: null, day: null, slot: null, notes: null });
+        save();
+        return out;
+      }
+      if (pickNumber(text) === 1 || hasAny(text, ['أيوه','ايوه','تمام','ماشي','موافق','أكد','اكد','yes'])) {
+        say('تم يا ' + data.name + ' ✓\nحجزك اتسجل، و' + CLINIC.team + ' هيراجع المواعيد المتاحة وهيكلمك على ' + data.phone + ' يأكدلك الميعاد النهائي.');
+        say('لو حصل تغيير أو عندك سؤال قبل الزيارة، اكتبلي هنا في أي وقت.');
+        go('DONE');
+        out.action = { type: 'save_booking', payload: {
+          name: data.name, phone: data.phone, service: data.service,
+          day: data.day, slot: data.slot, firstVisit: data.firstVisit,
+          notes: data.notes || '', profileName: data.profileName || '',
+          status: 'جديد — محتاج تأكيد'
+        } };
+        save();
+        return out;
+      }
+      say('اكتب 1 لو تأكد الحجز، أو 2 لو عايز تعدّل حاجة.');
+      save();
+      return out;
+
+    case 'DONE':
+      if (hasAny(text, BOOKING_WORDS)) {
+        say('تمام، نحجز تاني. أنهي خدمة؟');
+        say(servicesList());
+        go('ASK_SERVICE', { name: null, day: null, slot: null, notes: null });
+        save();
+        return out;
+      }
+      say('حجزك متسجل وفريق العيادة هيكلمك يأكد الميعاد. لو محتاج حاجة تانية اكتب: حجز أو موظف.');
+      save();
+      return out;
+
+    case 'WAIT_HUMAN':
+      if (!state.humanAcked) {
+        say('رسالتك وصلت للفريق، وحد هيرد عليك في أقرب وقت');
+        state.humanAcked = true;
+      }
+      out.action = { type: 'handoff_note', payload: { message: text } };
+      save();
+      return out;
+  }
+
+  say(menu());
+  go('MENU');
+  save();
+  return out;
+}
+
+function findService(text) {
+  var t = normalize(text);
+  for (var i = 0; i < SERVICES.length; i++) {
+    var k = normalize(SERVICES[i].key);
+    if (t.indexOf(k) !== -1) return SERVICES[i];
+  }
+  if (t.indexOf('فينير') !== -1 || t.indexOf('هوليوود') !== -1 || t.indexOf('ابتسامه') !== -1) return SERVICES[1];
+  if (t.indexOf('زرع') !== -1) return SERVICES[0];
+  if (t.indexOf('تقويم') !== -1) return SERVICES[2];
+  if (t.indexOf('تبييض') !== -1) return SERVICES[4];
+  if (t.indexOf('تنظيف') !== -1 || t.indexOf('جير') !== -1) return SERVICES[5];
+  if (t.indexOf('عصب') !== -1) return SERVICES[6];
+  if (t.indexOf('ليزر') !== -1) return SERVICES[7];
+  if (t.indexOf('اطفال') !== -1 || t.indexOf('طفل') !== -1) return SERVICES[8];
+  if (t.indexOf('خلع') !== -1 || t.indexOf('جراح') !== -1) return SERVICES[9];
+  if (t.indexOf('حشو') !== -1) return SERVICES[3];
+  return null;
+}
+
+
+
+var state = {};
+var chat = document.getElementById('chat');
+var sheetBox = document.getElementById('sheetBox');
+var bookingNo = 0;
+
+function now(){ var d=new Date(); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+function bubble(text, who){
+  var row = document.createElement('div');
+  row.className = 'row ' + who;
+  var b = document.createElement('div');
+  b.className = 'b';
+  b.textContent = text;
+  var t = document.createElement('span');
+  t.className='t'; t.textContent = now();
+  b.appendChild(t);
+  row.appendChild(b);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+  return row;
+}
+
+function typing(){
+  var row = document.createElement('div');
+  row.className='row bot';
+  row.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+  chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+  return row;
+}
+
+var COLS = [
+  ['وقت التسجيل',''],['رقم الحجز',''],['القناة','واتساب'],['معرّف المحادثة','demo-chat'],
+  ['الاسم',''],['الموبايل',''],['الخدمة',''],['اليوم المطلوب',''],['الفترة',''],
+  ['الزيارة',''],['ملاحظات',''],['الحالة',''],['يحتاج تدخل بشري','لا'],['آخر رسالة',''],['مرحلة المحادثة','']
+];
+
+function renderBooking(p){
+  bookingNo++;
+  var today = new Date();
+  var stamp = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0')
+              +' '+now();
+  var rows = [
+    ['وقت التسجيل', stamp],
+    ['رقم الحجز', 'AK-' + String(bookingNo).padStart(3,'0')],
+    ['القناة', 'واتساب'],
+    ['معرّف المحادثة', 'demo-chat'],
+    ['الاسم', p.name],
+    ['الموبايل', p.phone],
+    ['الخدمة', p.service],
+    ['اليوم المطلوب', p.day],
+    ['الفترة', p.slot],
+    ['الزيارة', p.firstVisit],
+    ['ملاحظات', p.notes || '—'],
+    ['الحالة', p.status],
+    ['يحتاج تدخل بشري', 'لا'],
+    ['آخر رسالة', 'تم'],
+    ['مرحلة المحادثة', 'DONE']
+  ];
+  var html = '<table><tr><th>العمود</th><th>القيمة</th></tr>';
+  rows.forEach(function(r){ html += '<tr><td class="k">'+r[0]+'</td><td>'+String(r[1]).replace(/</g,'&lt;')+'</td></tr>'; });
+  html += '</table>';
+  sheetBox.className = '';
+  sheetBox.innerHTML = html;
+}
+
+var queue = [];
+var busy = false;
+
+function push(msg){
+  queue.push(msg);
+  if (!busy) drain();
+}
+
+function drain(){
+  if (!queue.length) { busy=false; return; }
+  busy = true;
+  var m = queue.shift();
+  var t = typing();
+  setTimeout(function(){
+    t.remove();
+    var out = handleMessage({
+      text: m, chatId: 'demo-chat', channel: 'whatsapp', senderPhone: '01012345678', senderName: 'تجربة'
+    }, state);
+    state = out.state;
+    out.replies.forEach(function(r, i){
+      setTimeout(function(){ bubble(r, 'bot'); }, i * 320);
+    });
+    if (out.action && out.action.type === 'save_booking') {
+      setTimeout(function(){ renderBooking(out.action.payload); }, out.replies.length * 320 + 200);
+    }
+    setTimeout(function(){
+      busy = false; drain();
+    }, out.replies.length * 320 + 120);
+  }, 520);
+}
+
+function renderEmpty(){
+  var html = '<table><tr><th>العمود</th><th>القيمة</th></tr>';
+  COLS.forEach(function(r){ html += '<tr><td class="k">'+r[0]+'</td><td style="color:#aeb9be">—</td></tr>'; });
+  html += '</table>';
+  sheetBox.className = '';
+  sheetBox.innerHTML = html;
+}
+renderEmpty();
+
+function send(text){
+  text = (text || document.getElementById('txt').value).trim();
+  if (!text) return;
+  document.getElementById('txt').value = '';
+  bubble(text, 'me');
+  push(text);
+}
+
+document.getElementById('send').onclick = function(){ send(); };
+document.getElementById('txt').addEventListener('keydown', function(e){ if (e.key === 'Enter') send(); });
+Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){
+  c.onclick = function(){
+    if (c.dataset.reset) {
+      state = {}; bookingNo = 0; chat.innerHTML = '';
+      renderEmpty();
+      start();
+      return;
+    }
+    send(c.dataset.t);
+  };
+});
+
+function start(){ bubble('السلام عليكم', 'me'); push('السلام عليكم'); }
+start();
+
+// تشغيل سريع للتصوير: ?auto=1
+if (location.search.indexOf('auto=1') !== -1) {
+  var seq = ['احجز','2','نورهان مصطفى','1','الخميس','2','1','تخطي','1'];
+  var i = 0;
+  (function step(){ if (i >= seq.length) return; send(seq[i++]); setTimeout(step, 90); })();
+}
+</script>
+</body>
+</html>
